@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Tron Game</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #000; }
+    #info {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      color: #0ff;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">Use Left/Right Arrow Keys to Turn</div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // Game variables
+    let scene, camera, renderer;
+    let player, playerDirection, playerSpeed = 2;
+    let trail = [];
+    let obstacles = [];
+    let powerups = [];
+    const worldSize = 500;
+    let isGameOver = false;
+    
+    // Initialize the game
+    function init() {
+      // Create scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+      
+      // Create camera
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 100, 0);
+      camera.lookAt(0, 0, 0);
+      
+      // Create renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+      
+      // Create grid
+      const grid = new THREE.GridHelper(worldSize, 50, 0x0088ff, 0x004488);
+      scene.add(grid);
+      
+      // Create player
+      const geometry = new THREE.BoxGeometry(5, 2, 10);
+      const material = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+      player = new THREE.Mesh(geometry, material);
+      scene.add(player);
+      
+      // Set player starting position and direction
+      player.position.set(0, 1, 0);
+      playerDirection = new THREE.Vector3(1, 0, 0);
+      
+      // Create some obstacles
+      for (let i = 0; i < 30; i++) {
+        createObstacle();
+      }
+      
+      // Create some powerups
+      for (let i = 0; i < 10; i++) {
+        createPowerup();
+      }
+      
+      // Add event listener for key controls
+      document.addEventListener('keydown', onKeyDown);
+      
+      // Start animation loop
+      animate();
+    }
+    
+    // Create an obstacle
+    function createObstacle() {
+      const geometry = new THREE.BoxGeometry(
+        5 + Math.random() * 10,
+        5 + Math.random() * 20,
+        5 + Math.random() * 10
+      );
+      const material = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+      const obstacle = new THREE.Mesh(geometry, material);
+      
+      // Position obstacle randomly
+      obstacle.position.x = (Math.random() - 0.5) * worldSize * 0.8;
+      obstacle.position.z = (Math.random() - 0.5) * worldSize * 0.8;
+      obstacle.position.y = obstacle.geometry.parameters.height / 2;
+      
+      scene.add(obstacle);
+      obstacles.push(obstacle);
+    }
+    
+    // Create a powerup
+    function createPowerup() {
+      const geometry = new THREE.SphereGeometry(3, 16, 16);
+      const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const powerup = new THREE.Mesh(geometry, material);
+      
+      // Position powerup randomly
+      powerup.position.x = (Math.random() - 0.5) * worldSize * 0.8;
+      powerup.position.z = (Math.random() - 0.5) * worldSize * 0.8;
+      powerup.position.y = 3;
+      
+      scene.add(powerup);
+      powerups.push(powerup);
+    }
+    
+    // Add trail segment
+    function addTrailSegment() {
+      const geometry = new THREE.BoxGeometry(4, 1, 4);
+      const material = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+      const segment = new THREE.Mesh(geometry, material);
+      
+      // Position segment at player's position
+      segment.position.copy(player.position);
+      segment.position.y = 0.5;
+      
+      scene.add(segment);
+      trail.push(segment);
+    }
+    
+    // Check for collisions
+    function checkCollisions() {
+      // Check world boundaries
+      if (
+        Math.abs(player.position.x) > worldSize / 2 ||
+        Math.abs(player.position.z) > worldSize / 2
+      ) {
+        return true;
+      }
+      
+      // Check trail collision (skip most recent segments)
+      for (let i = 0; i < trail.length - 5; i++) {
+        const segment = trail[i];
+        const distance = player.position.distanceTo(segment.position);
+        
+        if (distance < 5) {
+          return true;
+        }
+      }
+      
+      // Check obstacle collision
+      for (let obstacle of obstacles) {
+        const distance = player.position.distanceTo(obstacle.position);
+        const minDistance = 5 + obstacle.geometry.parameters.width / 2;
+        
+        if (distance < minDistance) {
+          return true;
+        }
+      }
+      
+      // Check powerup collection
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const powerup = powerups[i];
+        const distance = player.position.distanceTo(powerup.position);
+        
+        if (distance < 5) {
+          // Collect powerup
+          scene.remove(powerup);
+          powerups.splice(i, 1);
+          document.getElementById('info').textContent = "Power-up collected!";
+          
+          // Create a new powerup
+          setTimeout(createPowerup, 3000);
+        }
+      }
+      
+      return false;
+    }
+    
+    // Handle keyboard input
+    function onKeyDown(event) {
+      if (isGameOver) return;
+      
+      switch (event.keyCode) {
+        case 37: // Left arrow
+          playerDirection.set(-playerDirection.z, 0, playerDirection.x);
+          break;
+        case 39: // Right arrow
+          playerDirection.set(playerDirection.z, 0, -playerDirection.x);
+          break;
+      }
+    }
+    
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      if (!isGameOver) {
+        // Move player
+        player.position.add(playerDirection.clone().multiplyScalar(playerSpeed));
+        
+        // Rotate player to face direction
+        const angle = Math.atan2(playerDirection.z, playerDirection.x);
+        player.rotation.y = -angle;
+        
+        // Add trail segment
+        if (trail.length === 0 || player.position.distanceTo(trail[trail.length - 1].position) > 5) {
+          addTrailSegment();
+        }
+        
+        // Check collisions
+        if (checkCollisions()) {
+          isGameOver = true;
+          document.getElementById('info').textContent = "Game Over! Refresh to restart";
+        }
+        
+        // Update camera
+        camera.position.set(
+          player.position.x,
+          100,
+          player.position.z
+        );
+        camera.lookAt(player.position);
+      }
+      
+      // Animate powerups
+      powerups.forEach(powerup => {
+        powerup.position.y = 3 + Math.sin(Date.now() * 0.002) * 0.5;
+      });
+      
+      // Render scene
+      renderer.render(scene, camera);
+    }
+    
+    // Start game
+    init();
+  </script>
+</body>
+</html>

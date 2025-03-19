@@ -1,0 +1,92 @@
+# Neon Trailblazer Game Overview
+
+## Game Concept
+Neon Trailblazer is a futuristic 3D racing/survival game inspired by Tron light cycles and Akira aesthetics. Players control a neon motorcycle that leaves a light trail behind it, navigating through a cyberpunk city while avoiding obstacles and enemy AI cycles that actively hunt them.
+
+## Core Gameplay
+- Players control a flat, 2D-style motorcycle in a 3D environment
+- The motorcycle can only turn left or right (90-degree turns)
+- Both player and AI bikes leave persistent light trails that act as obstacles
+- Players must collect white orb powerups to extend their trail and increase their score
+- AI opponents actively hunt the player and become increasingly numerous and aggressive
+- The game ends when the player collides with a wall, obstacle, trail, or enemy bike
+
+## Technical Implementation
+
+### Core Technologies
+- Built with HTML5, CSS3, and JavaScript
+- Uses Three.js library for 3D graphics rendering
+- Runs in any modern web browser with no additional installations
+
+### Key Game Components
+
+#### Visual Elements
+1. **Player Bike**: Flat 2D Akira-inspired motorcycle with neon glow
+2. **AI Bikes**: Similar design to player bike but with "hunting" red eyes
+3. **Environment**: 
+   - Blue/silver futuristic buildings
+   - Green trees
+   - Yellow rock formations
+   - Neon grid floor
+   - Glowing boundary walls
+4. **Effects**:
+   - Light trails behind bikes
+   - Particle explosions on collision
+   - Floating glowing powerups
+
+#### Game Mechanics
+1. **Movement System**:
+   - Constant forward motion
+   - Left/right 90-degree turns
+   - Collision detection with environment and trails
+
+2. **AI System**:
+   - Pathfinding that hunts the player
+   - Obstacle avoidance
+   - Random spawning at map edges
+   - Progressive difficulty increase
+
+3. **Progression**:
+   - Score tracking
+   - Trail length increases with powerups
+   - AI spawn rate tied to game timer
+   - Difficulty increases over time
+
+4. **UI Elements**:
+   - Splash screen with title and name entry
+   - In-game HUD showing player name, score, and trail length
+   - Game over screen with final score
+
+## Game Flow
+1. **Start Screen**: Player enters a 3-letter call sign
+2. **Gameplay**: Player navigates through the cyberpunk city, collecting orbs and avoiding obstacles
+3. **Challenge**: Enemy AI spawns every 10 seconds, becoming more aggressive as time passes
+4. **End Game**: Upon collision, a particle explosion occurs and the game over screen displays
+5. **Return**: Player can return to main menu to start a new game
+
+## Technical Architecture
+
+### Main Components
+1. **Initialization System**: Sets up the Three.js scene, camera, renderer
+2. **Input System**: Keyboard controls for player movement
+3. **Game Loop**: Animation frame-based update system
+4. **Collision System**: Checks for interactions between game objects
+5. **AI Logic**: Controls enemy bike behavior
+6. **Visual Effects**: Handles explosions, trails, and powerup animations
+7. **UI Management**: Controls game state transitions and interface elements
+
+### Development Opportunities
+1. **Mobile Controls**: Add touch controls for mobile play
+2. **Power-ups**: Implement additional power-up types beyond trail extension
+3. **Multiplayer**: Add local or online multiplayer options
+4. **Level Design**: Create varied environments with different obstacle patterns
+5. **Audio**: Add sound effects and background music
+6. **Visual Polish**: Enhanced lighting, particle effects, and post-processing
+7. **Save System**: Implement high score tracking
+
+## Hardware/Software Requirements
+- Modern web browser with WebGL support
+- Mouse/keyboard for controls
+- No special hardware requirements beyond basic 3D graphics capabilities
+
+This overview provides the foundation for further iteration and development of the Neon Trailblazer game, covering its core systems, visual elements, and gameplay mechanics.

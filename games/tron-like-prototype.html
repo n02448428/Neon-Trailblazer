@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Neon Cycle Duel</title>
+  <style>
+    body { 
+      margin: 0; 
+      overflow: hidden; 
+      background: #000; 
+      font-family: Arial, sans-serif;
+    }
+    #info {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      color: #0ff;
+      background: rgba(0,0,0,0.7);
+      padding: 10px;
+      border: 1px solid #0ff;
+      z-index: 100;
+    }
+    #gameOver {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ff0066;
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      border: 1px solid #ff0066;
+      text-align: center;
+      font-size: 24px;
+      display: none;
+      z-index: 100;
+    }
+    button {
+      background: transparent;
+      border: 1px solid #0ff;
+      color: #0ff;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background: #0ff;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    Use LEFT and RIGHT arrow keys to turn<br>
+    Collect white orbs to extend your trail<br>
+    Avoid collisions with walls, trails, and the AI
+  </div>
+  <div id="gameOver">
+    <div id="gameOverMessage">GAME OVER</div>
+    <button id="restartButton">RESTART</button>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // Game constants
+    const WORLD_SIZE = 500;
+    const PLAYER_SPEED = 1.2; // Slowed down speed
+    const AI_SPEED = 1.3; // AI is slightly faster
+    const TURN_ANGLE = Math.PI/2; // 90 degrees
+    
+    // Game variables
+    let scene, camera, renderer;
+    let clock = new THREE.Clock();
+    let isGameOver = false;
+    
+    // Player variables
+    let playerBike, playerDirection, playerTrail = [];
+    let playerTailLength = 5;
+    
+    // AI variables
+    let aiBike, aiDirection, aiTrail = [];
+    let aiTailLength = 5;
+    let aiNextTurnTime = 0;
+    
+    // Obstacles and powerups
+    let obstacles = [];
+    let powerups = [];
+    
+    // Initialize the game
+    function init() {
+      // Create scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000011);
+      
+      // Create camera with third-person perspective
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      
+      // Create renderer
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+      
+      // Add lights
+      scene.add(new THREE.AmbientLight(0x444444));
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+      directionalLight.position.set(0, 100, 0);
+      scene.add(directionalLight);
+      
+      // Create grid floor
+      const gridHelper = new THREE.GridHelper(WORLD_SIZE, 50, 0x0088ff, 0x004488);
+      scene.add(gridHelper);
+      
+      // Add world boundaries
+      createWorldBoundaries();
+      
+      // Create player bike
+      createPlayerBike();
+      
+      // Create AI bike
+      createAIBike();
+      
+      // Create obstacles
+      for (let i = 0; i < 20; i++) {
+        createObstacle();
+      }
+      
+      // Create powerups
+      for (let i = 0; i < 15; i++) {
+        createPowerup();
+      }
+      
+      // Add event listeners
+      document.addEventListener('keydown', onKeyDown);
+      window.addEventListener('resize', onWindowResize);
+      document.getElementById('restartButton').addEventListener('click', restartGame);
+      
+      // Start animation loop
+      animate();
+    }
+    
+    // Create world boundaries
+    function createWorldBoundaries() {
+      const wallHeight = 20;
+      const wallMaterial = new THREE.MeshPhongMaterial({
+        color: 0x0088ff,
+        emissive: 0x0044aa,
+        transparent: true,
+        opacity: 0.3
+      });
+      
+      // North wall
+      const northWall = new THREE.Mesh(
+        new THREE.BoxGeometry(WORLD_SIZE, wallHeight, 2),
+        wallMaterial
+      );
+      northWall.position.set(0, wallHeight/2, -WORLD_SIZE/2);
+      scene.add(northWall);
+      obstacles.push(northWall);
+      
+      // South wall
+      const southWall = new THREE.Mesh(
+        new THREE.BoxGeometry(WORLD_SIZE, wallHeight, 2),
+        wallMaterial
+      );
+      southWall.position.set(0, wallHeight/2, WORLD_SIZE/2);
+      scene.add(southWall);
+      obstacles.push(southWall);
+      
+      // East wall
+      const eastWall = new THREE.Mesh(
+        new THREE.BoxGeometry(2, wallHeight, WORLD_SIZE),
+        wallMaterial
+      );
+      eastWall.position.set(WORLD_SIZE/2, wallHeight/2, 0);
+      scene.add(eastWall);
+      obstacles.push(eastWall);
+      
+      // West wall
+      const westWall = new THREE.Mesh(
+        new THREE.BoxGeometry(2, wallHeight, WORLD_SIZE),
+        wallMaterial
+      );
+      westWall.position.set(-WORLD_SIZE/2, wallHeight/2, 0);
+      scene.add(westWall);
+      obstacles.push(westWall);
+    }
+    
+    // Create player's light cycle
+    function createPlayerBike() {
+      // Create a group for the bike
+      playerBike = new THREE.Group();
+      
+      // Main bike body
+      const bikeBody = new THREE.Mesh(
+        new THREE.BoxGeometry(8, 3, 4),
+        new THREE.MeshPhongMaterial({
+          color: 0xff00ff,
+          emissive: 0xff00ff,
+          emissiveIntensity: 0.5
+        })
+      );
+      playerBike.add(bikeBody);
+      
+      // Front forks
+      const frontFork = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.5, 4, 8),
+        new THREE.MeshPhongMaterial({ color: 0xaaaaaa })
+      );
+      frontFork.rotation.x = Math.PI/2;
+      frontFork.position.set(4, -1, 0);
+      playerBike.add(frontFork);
+      
+      // Wheels
+      const wheelMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0x333333,
+        emissive: 0xff00ff,
+        emissiveIntensity: 0.2
+      });
+      
+      const frontWheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.5, 8, 16),
+        wheelMaterial
+      );
+      frontWheel.rotation.y = Math.PI/2;
+      frontWheel.position.set(4, -2, 0);
+      playerBike.add(frontWheel);
+      
+      const rearWheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.5, 8, 16),
+        wheelMaterial
+      );
+      rearWheel.rotation.y = Math.PI/2;
+      rearWheel.position.set(-4, -2, 0);
+      playerBike.add(rearWheel);
+      
+      // Light trail emitter
+      const emitter = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshPhongMaterial({
+          color: 0xff00ff,
+          emissive: 0xff00ff,
+          emissiveIntensity: 1
+        })
+      );
+      emitter.position.set(-4, -1, 0);
+      playerBike.add(emitter);
+      
+      // Add lights to bike
+      const bikeLight = new THREE.PointLight(0xff00ff, 1, 10);
+      bikeLight.position.set(0, 3, 0);
+      playerBike.add(bikeLight);
+      
+      // Set initial position and add to scene
+      playerBike.position.set(-WORLD_SIZE/4, 2, 0);
+      scene.add(playerBike);
+      
+      // Set initial direction (facing right)
+      playerDirection = new THREE.Vector3(1, 0, 0);
+    }
+    
+    // Create AI light cycle
+    function createAIBike() {
+      // Create a group for the AI bike
+      aiBike = new THREE.Group();
+      
+      // Main bike body
+      const bikeBody = new THREE.Mesh(
+        new THREE.BoxGeometry(8, 3, 4),
+        new THREE.MeshPhongMaterial({
+          color: 0x00ffff,
+          emissive: 0x00ffff,
+          emissiveIntensity: 0.5
+        })
+      );
+      aiBike.add(bikeBody);
+      
+      // Front forks
+      const frontFork = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.5, 4, 8),
+        new THREE.MeshPhongMaterial({ color: 0xaaaaaa })
+      );
+      frontFork.rotation.x = Math.PI/2;
+      frontFork.position.set(4, -1, 0);
+      aiBike.add(frontFork);
+      
+      // Wheels
+      const wheelMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0x333333,
+        emissive: 0x00ffff,
+        emissiveIntensity: 0.2
+      });
+      
+      const frontWheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.5, 8, 16),
+        wheelMaterial
+      );
+      frontWheel.rotation.y = Math.PI/2;
+      frontWheel.position.set(4, -2, 0);
+      aiBike.add(frontWheel);
+      
+      const rearWheel = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.5, 8, 16),
+        wheelMaterial
+      );
+      rearWheel.rotation.y = Math.PI/2;
+      rearWheel.position.set(-4, -2, 0);
+      aiBike.add(rearWheel);
+      
+      // Light trail emitter
+      const emitter = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshPhongMaterial({
+          color: 0x00ffff,
+          emissive: 0x00ffff,
+          emissiveIntensity: 1
+        })
+      );
+      emitter.position.set(-4, -1, 0);
+      aiBike.add(emitter);
+      
+      // Add lights to bike
+      const bikeLight = new THREE.PointLight(0x00ffff, 1, 10);
+      bikeLight.position.set(0, 3, 0);
+      aiBike.add(bikeLight);
+      
+      // Set initial position and add to scene
+      aiBike.position.set(WORLD_SIZE/4, 2, 0);
+      scene.add(aiBike);
+      
+      // Set initial direction (facing left)
+      aiDirection = new THREE.Vector3(-1, 0, 0);
+    }
+    
+    // Create an obstacle
+    function createObstacle() {
+      // Select random obstacle type
+      const types = [
+        { geo: new THREE.BoxGeometry(10, 15, 10), color: 0xff5500 },
+        { geo: new THREE.CylinderGeometry(5, 5, 20, 8), color: 0x00ff88 },
+        { geo: new THREE.TetrahedronGeometry(10), color: 0xffff00 }
+      ];
+      
+      const type = types[Math.floor(Math.random() * types.length)];
+      const material = new THREE.MeshPhongMaterial({
+        color: type.color,
+        emissive: type.color,
+        emissiveIntensity: 0.3
+      });
+      
+      const obstacle = new THREE.Mesh(type.geo, material);
+      
+      // Find valid position away from starting areas
+      let validPosition = false;
+      while (!validPosition) {
+        const x = (Math.random() - 0.5) * (WORLD_SIZE - 40);
+        const z = (Math.random() - 0.5) * (WORLD_SIZE - 40);
+        
+        // Don't place too close to player or AI starting positions
+        const distToPlayer = new THREE.Vector3(x, 0, z).distanceTo(playerBike.position);
+        const distToAI = new THREE.Vector3(x, 0, z).distanceTo(aiBike.position);
+        
+        if (distToPlayer > 50 && distToAI > 50) {
+          obstacle.position.set(x, 10, z);
+          validPosition = true;
+        }
+      }
+      
+      scene.add(obstacle);
+      obstacles.push(obstacle);
+    }
+    
+    // Create a powerup
+    function createPowerup() {
+      const geometry = new THREE.SphereGeometry(3, 16, 16);
+      const material = new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.8
+      });
+      
+      const powerup = new THREE.Mesh(geometry, material);
+      
+      // Find valid position away from obstacles
+      let validPosition = false;
+      while (!validPosition) {
+        const x = (Math.random() - 0.5) * (WORLD_SIZE - 40);
+        const z = (Math.random() - 0.5) * (WORLD_SIZE - 40);
+        
+        // Check distance from obstacles
+        let tooClose = false;
+        for (let obs of obstacles) {
+          if (new THREE.Vector3(x, 0, z).distanceTo(obs.position) < 15) {
+            tooClose = true;
+            break;
+          }
+        }
+        
+        if (!tooClose) {
+          powerup.position.set(x, 3, z);
+          validPosition = true;
+        }
+      }
+      
+      scene.add(powerup);
+      powerups.push(powerup);
+    }
+    
+    // Add trail segment for player
+    function addPlayerTrail() {
+      const geometry = new THREE.BoxGeometry(3, 1, 3);
+      const material = new THREE.MeshPhongMaterial({
+        color: 0xff00ff,
+        emissive: 0xff00ff,
+        emissiveIntensity: 0.7,
+        transparent: true,
+        opacity: 0.8
+      });
+      
+      const segment = new THREE.Mesh(geometry, material);
+      segment.position.copy(playerBike.position);
+      segment.position.y = 0.5;
+      
+      scene.add(segment);
+      playerTrail.push({
+        mesh: segment,
+        time: clock.getElapsedTime()
+      });
+      
+      // Limit trail length
+      if (playerTrail.length > playerTailLength) {
+        const oldest = playerTrail.shift();
+        scene.remove(oldest.mesh);
+      }
+    }
+    
+    // Add trail segment for AI
+    function addAITrail() {
+      const geometry = new THREE.BoxGeometry(3, 1, 3);
+      const material = new THREE.MeshPhongMaterial({
+        color: 0x00ffff,
+        emissive: 0x00ffff,
+        emissiveIntensity: 0.7,
+        transparent: true,
+        opacity: 0.8
+      });
+      
+      const segment = new THREE.Mesh(geometry, material);
+      segment.position.copy(aiBike.position);
+      segment.position.y = 0.5;
+      
+      scene.add(segment);
+      aiTrail.push({
+        mesh: segment,
+        time: clock.getElapsedTime()
+      });
+      
+      // Limit trail length
+      if (aiTrail.length > aiTailLength) {
+        const oldest = aiTrail.shift();
+        scene.remove(oldest.mesh);
+      }
+    }
+    
+    // AI logic - Evaluate a potential move direction
+    function evaluateDirection(direction) {
+      const lookaheadDistance = 30; // How far ahead to check
+      const futurePosition = aiBike.position.clone().add(
+        direction.clone().multiplyScalar(lookaheadDistance)
+      );
+      
+      let score = 100; // Base score, higher is better
+      
+      // Check for collisions with world boundaries
+      if (
+        Math.abs(futurePosition.x) > WORLD_SIZE/2 - 10 ||
+        Math.abs(futurePosition.z) > WORLD_SIZE/2 - 10
+      ) {
+        score -= 1000; // Heavy penalty for boundary collision
+      }
+      
+      // Check for collisions with obstacles
+      for (let obstacle of obstacles) {
+        const distance = futurePosition.distanceTo(obstacle.position);
+        const collisionThreshold = 15; // Adjust based on obstacle size
+        
+        if (distance < collisionThreshold) {
+          score -= 500; // Heavy penalty for obstacle collision
+        } else if (distance < collisionThreshold * 2) {
+          score -= 200; // Medium penalty for being close to obstacle
+        }
+      }
+      
+      // Check for collisions with player trail
+      for (let segment of playerTrail) {
+        const distance = futurePosition.distanceTo(segment.mesh.position);
+        if (distance < 10) {
+          score -= 400; // Penalty for player trail collision
+        }
+      }
+      
+      // Check for collisions with own trail
+      for (let i = 0; i < aiTrail.length - 3; i++) { // Skip most recent segments
+        const segment = aiTrail[i];
+        const distance = futurePosition.distanceTo(segment.mesh.position);
+        if (distance < 10) {
+          score -= 400; // Penalty for own trail collision
+        }
+      }
+      
+      // Look for powerups - reward going toward them
+      let closestPowerupDist = Infinity;
+      let powerupBonus = 0;
+      
+      for (let powerup of powerups) {
+        const distance = futurePosition.distanceTo(powerup.position);
+        if (distance < closestPowerupDist) {
+          closestPowerupDist = distance;
+        }
+      }
+      
+      if (closestPowerupDist < 50) {
+        powerupBonus = 300 - closestPowerupDist * 5; // Higher bonus for closer powerups
+      }
+      score += powerupBonus;
+      
+      // Try to move toward the player if far away
+      const distToPlayer = futurePosition.distanceTo(playerBike.position);
+      if (distToPlayer > 100) {
+        score += (200 - distToPlayer); // Encourage moving toward player when distant
+      }
+      
+      return score;
+    }
+    
+    // Update AI direction based on best evaluated move
+    function updateAIDirection() {
+      // Only update direction periodically
+      const now = clock.getElapsedTime();
+      if (now < aiNextTurnTime) return;
+      
+      // Set next turn time (random interval between 0.5 and 1.5 seconds)
+      aiNextTurnTime = now + Math.random() + 0.5;
+      
+      // Get current direction and calculate left and right turn options
+      const forward = aiDirection.clone();
+      const left = new THREE.Vector3(-aiDirection.z, 0, aiDirection.x);
+      const right = new THREE.Vector3(aiDirection.z, 0, -aiDirection.x);
+      
+      // Evaluate each direction
+      const scores = {
+        forward: evaluateDirection(forward),
+        left: evaluateDirection(left),
+        right: evaluateDirection(right)
+      };
+      
+      // Choose best direction
+      let bestDirection = 'forward';
+      if (scores.left > scores.forward && scores.left > scores.right) {
+        bestDirection = 'left';
+      } else if (scores.right > scores.forward && scores.right > scores.left) {
+        bestDirection = 'right';
+      }
+      
+      // Apply the chosen direction
+      if (bestDirection === 'left') {
+        aiDirection.set(-aiDirection.z, 0, aiDirection.x);
+      } else if (bestDirection === 'right') {
+        aiDirection.set(aiDirection.z, 0, -aiDirection.x);
+      }
+    }
+    
+    // Check player collisions
+    function checkPlayerCollisions() {
+      // Check world boundaries
+      if (
+        Math.abs(playerBike.position.x) > WORLD_SIZE/2 - 5 ||
+        Math.abs(playerBike.position.z) > WORLD_SIZE/2 - 5
+      ) {
+        return true;
+      }
+      
+      // Check obstacle collisions
+      for (let obstacle of obstacles) {
+        const distance = playerBike.position.distanceTo(obstacle.position);
+        // Simple distance-based collision
+        if (distance < 10) {
+          return true;
+        }
+      }
+      
+      // Check collision with player's own trail (skip most recent segments)
+      for (let i = 0; i < playerTrail.length - 5; i++) {
+        const segment = playerTrail[i];
+        const distance = playerBike.position.distanceTo(segment.mesh.position);
+        if (distance < 3) {
+          return true;
+        }
+      }
+      
+      // Check collision with AI trail
+      for (let segment of aiTrail) {
+        const distance = playerBike.position.distanceTo(segment.mesh.position);
+        if (distance < 3) {
+          return true;
+        }
+      }
+      
+      // Check collision with AI bike
+      if (playerBike.position.distanceTo(aiBike.position) < 5) {
+        return true;
+      }
+      
+      return false;
+    }
+    
+    // Check AI collisions
+    function checkAICollisions() {
+      // Check world boundaries
+      if (
+        Math.abs(aiBike.position.x) > WORLD_SIZE/2 - 5 ||
+        Math.abs(aiBike.position.z) > WORLD_SIZE/2 - 5
+      ) {
+        return true;
+      }
+      
+      // Check obstacle collisions
+      for (let obstacle of obstacles) {
+        const distance = aiBike.position.distanceTo(obstacle.position);
+        if (distance < 10) {
+          return true;
+        }
+      }
+      
+      // Check collision with AI's own trail (skip most recent segments)
+      for (let i = 0; i < aiTrail.length - 5; i++) {
+        const segment = aiTrail[i];
+        const distance = aiBike.position.distanceTo(segment.mesh.position);
+        if (distance < 3) {
+          return true;
+        }
+      }
+      
+      // Check collision with player trail
+      for (let segment of playerTrail) {
+        const distance = aiBike.position.distanceTo(segment.mesh.position);
+        if (distance < 3) {
+          return true;
+        }
+      }
+      
+      // Check collision with player bike
+      if (aiBike.position.distanceTo(playerBike.position) < 5) {
+        return true;
+      }
+      
+      return false;
+    }
+    
+    // Check powerup collection
+    function checkPowerups() {
+      // Check player powerup collection
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const powerup = powerups[i];
+        
+        // Player collection
+        if (playerBike.position.distanceTo(powerup.position) < 5) {
+          scene.remove(powerup);
+          powerups.splice(i, 1);
+          playerTailLength += 5;
+          
+          // Create a new powerup
+          setTimeout(createPowerup, 2000);
+          continue;
+        }
+        
+        // AI collection
+        if (aiBike.position.distanceTo(powerup.position) < 5) {
+          scene.remove(powerup);
+          powerups.splice(i, 1);
+          aiTailLength += 5;
+          
+          // Create a new powerup
+          setTimeout(createPowerup, 2000);
+        }
+      }
+    }
+    
+    // Handle keyboard input
+    function onKeyDown(event) {
+      if (isGameOver) return;
+      
+      switch (event.keyCode) {
+        case 37: // Left arrow
+          playerDirection.set(-playerDirection.z, 0, playerDirection.x);
+          break;
+        
+        case 39: // Right arrow
+          playerDirection.set(playerDirection.z, 0, -playerDirection.x);
+          break;
+      }
+    }
+    
+    // Handle window resize
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    
+    // Game over
+    function gameOver(message) {
+      isGameOver = true;
+      document.getElementById('gameOverMessage').textContent = message;
+      document.getElementById('gameOver').style.display = 'block';
+    }
+    
+    // Restart game
+    function restartGame() {
+      document.getElementById('gameOver').style.display = 'none';
+      
+      // Remove existing objects
+      scene.remove(playerBike);
+      scene.remove(aiBike);
+      
+      playerTrail.forEach(segment => scene.remove(segment.mesh));
+      aiTrail.forEach(segment => scene.remove(segment.mesh));
+      
+      obstacles.forEach(obstacle => {
+        if (obstacle.geometry.type !== 'BoxGeometry' || 
+            obstacle.scale.x !== 1) { // Skip boundary walls
+          scene.remove(obstacle);
+        }
+      });
+      
+      powerups.forEach(powerup => scene.remove(powerup));
+      
+      // Reset arrays
+      playerTrail = [];
+      aiTrail = [];
+      obstacles = [];
+      powerups = [];
+      
+      // Re-add boundary walls to obstacles array
+      scene.children.forEach(object => {
+        if (object.geometry && object.geometry.type === 'BoxGeometry' && 
+            (object.position.x === WORLD_SIZE/2 || 
+             object.position.x === -WORLD_SIZE/2 ||
+             object.position.z === WORLD_SIZE/2 ||
+             object.position.z === -WORLD_SIZE/2)) {
+          obstacles.push(object);
+        }
+      });
+      
+      // Recreate bikes and obstacles
+      createPlayerBike();
+      createAIBike();
+      
+      for (let i = 0; i < 20; i++) {
+        createObstacle();
+      }
+      
+      for (let i = 0; i < 15; i++) {
+        createPowerup();
+      }
+      
+      // Reset game state
+      isGameOver = false;
+      playerTailLength = 5;
+      aiTailLength = 5;
+      aiNextTurnTime = 0;
+    }
+    
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      if (!isGameOver) {
+        // Update player
+        const playerMoveStep = playerDirection.clone().multiplyScalar(PLAYER_SPEED);
+        playerBike.position.add(playerMoveStep);
+        
+        // Rotate player to face direction
+        const playerAngle = Math.atan2(playerDirection.z, playerDirection.x);
+        playerBike.rotation.y = -playerAngle;
+        
+        // Add player trail
+        if (playerTrail.length === 0 || 
+            playerBike.position.distanceTo(playerTrail[playerTrail.length - 1].mesh.position) > 3) {
+          addPlayerTrail();
+        }
+        
+        // Update AI
+        updateAIDirection();
+        const aiMoveStep = aiDirection.clone().multiplyScalar(AI_SPEED);
+        aiBike.position.add(aiMoveStep);
+        
+        // Rotate AI to face direction
+        const aiAngle = Math.atan2(aiDirection.z, aiDirection.x);
+        aiBike.rotation.y = -aiAngle;
+        
+        // Add AI trail
+        if (aiTrail.length === 0 || 
+            aiBike.position.distanceTo(aiTrail[aiTrail.length - 1].mesh.position) > 3) {
+          addAITrail();
+        }
+        
+        // Check collisions
+        if (checkPlayerCollisions()) {
+          gameOver("YOU CRASHED!");
+        }
+        
+        if (checkAICollisions()) {
+          gameOver("AI CRASHED! YOU WIN!");
+        }
+        
+        // Check powerups
+        checkPowerups();
+        
+        // Update camera to follow player from behind
+        updateCamera();
+        
+        // Animate powerups
+        powerups.forEach(powerup => {
+          powerup.rotation.y += 0.02;
+          powerup.position.y = 3 + Math.sin(clock.getElapsedTime() * 2) * 0.5;
+        });
+      }
+      
+      // Render scene
+      renderer.render(scene, camera);
+    }
+    
+    // Update camera to follow player from behind
+    function updateCamera() {
+      // Position camera behind player
+      const cameraOffset = playerDirection.clone().multiplyScalar(-20);
+      cameraOffset.y = 10; // Height above player
+      
+      const targetPosition = playerBike.position.clone().add(cameraOffset);
+      
+      // Smooth camera movement
+      camera.position.lerp(targetPosition, 0.1);
+      
+      // Look at the player
+      camera.lookAt(playerBike.position);
+    }
+    
+    // Start the game
+    init();
+  </script>
+</body>
+</html>
