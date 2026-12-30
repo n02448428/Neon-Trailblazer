@@ -40,16 +40,7 @@ const POWERUPS = {
       }
     }
   
-    // Add pulsing light to powerups
-    const powerupLight = new THREE.PointLight(
-      0xffffff,
-      0.7 * (1 + RENDERER.effectsConfig.master),
-      15 * (1 + RENDERER.effectsConfig.master)
-    );
-    powerupLight.position.copy(powerup.position);
-    RENDERER.scene.add(powerupLight);
-  
-    powerup.userData = { light: powerupLight };
+    powerup.userData = { light: null };
     RENDERER.scene.add(powerup);
     POWERUPS.items.push(powerup);
     
