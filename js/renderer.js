@@ -20,7 +20,7 @@ function initRenderer() {
   camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 350);
   
   // Create renderer
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(window.innerWidth, window.innerHeight);
   document.getElementById('gameContainer').appendChild(renderer.domElement);
 
