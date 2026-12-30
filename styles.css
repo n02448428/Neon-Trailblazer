@@ -387,7 +387,8 @@
   
   /* Splash screen enhancement */
   #splashScreen {
-    background: transparent !important;
+    background: rgba(0, 0, 0, 0.7) !important;
+    backdrop-filter: blur(3px);
   }
   
   #splashTitle {
