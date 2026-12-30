@@ -92,7 +92,7 @@ if (window.COLLISIONS && typeof COLLISIONS.initGhostWireframeUI === 'function') 
     RENDERER.render();
     
     // If not started, paused, or game over, don't update game state
-    if (!CONFIG.STATE.gameStarted){if(!window._snap){window._snap=1;for(let i=0;i<5;i++)createAIBike();for(let i=0;i<600;i++)updateAIMovement();}return;} if (CONFIG.STATE.isPaused || CONFIG.STATE.isGameOver) return;
+    if (!CONFIG.STATE.gameStarted){if(!window._snap){window._snap=1;for(let i=0;i<8;i++){createAIBike();for(let j=0;j<200+i*150;j++)updateAIMovement();}}return;} if (CONFIG.STATE.isPaused || CONFIG.STATE.isGameOver) return;
     
     // Update player
     updatePlayerMovement();
