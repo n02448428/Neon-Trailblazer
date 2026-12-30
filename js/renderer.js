@@ -258,7 +258,7 @@ function updateMaterialColors() {
   }
 }
 
-function render() { if(typeof CONFIG!=="undefined"&&!CONFIG.STATE.gameStarted){let t=performance.now()/1000,b=(typeof AI!=="undefined"&&AI.bikes.length)?AI.bikes[Math.floor(t/8)%AI.bikes.length]:null;if(b){let p=((t%8)/8-0.5)*500;let a=Math.floor(t/8)*2.399;camera.position.set(b.position.x+Math.cos(a)*p,45+Math.abs(p)/8,b.position.z+Math.sin(a)*p+80);camera.lookAt(b.position);}else{camera.position.set(Math.sin(t/4)*120,60,Math.cos(t/4)*120);camera.lookAt(0,0,0);}}
+function render() { if(typeof CONFIG!=="undefined"&&!CONFIG.STATE.gameStarted){let t=performance.now()/1000,b=(typeof AI!=="undefined"&&AI.bikes.length)?AI.bikes[Math.floor(t/8)%AI.bikes.length]:null;if(b){let p=((t%8)/8-0.5)*260;let a=Math.floor(t/8)*2.399;camera.position.set(b.position.x+Math.cos(a)*p,30+Math.abs(p)/12,b.position.z+Math.sin(a)*p+45);camera.lookAt(b.position);}else{camera.position.set(Math.sin(t/4)*120,60,Math.cos(t/4)*120);camera.lookAt(0,0,0);}}
   const delta = clock.getDelta();
   const elapsedTime = clock.getElapsedTime();
 
