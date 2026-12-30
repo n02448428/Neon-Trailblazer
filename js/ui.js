@@ -116,7 +116,7 @@ function updateTouchControlsDisplay() {
     const creditText = document.getElementById('creditText');
     if (creditText) {
       creditText.style.zIndex = '10001'; // Very high z-index
-      creditText.innerHTML = '<a id="creditTextLink" href="https://twitter.com/0dotdmtr" target="_blank">made by <span style="color:#ff00ff;">@0dotdmtr</span><br>(follow on X)</a>';
+      creditText.innerHTML = '<a id="creditTextLink" href="https://x.com/dmitryamarkelov" target="_blank">made by <span style="color:#ff00ff;">@dmitryamarkelov</span><br>(follow on X)</a>';
       
       const link = document.getElementById('creditTextLink');
       if (link) {
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const creditText = document.getElementById('creditText');
     if (creditText) {
       // Make the entire area clickable
-      creditText.innerHTML = '<a id="creditTextLink" href="https://twitter.com/0dotdmtr" target="_blank" style="display:block;text-decoration:none;color:inherit">made by <span style="color:#ff00ff;">@0dotdmtr</span><br>(follow on X)</a>';
+      creditText.innerHTML = '<a id="creditTextLink" href="https://x.com/dmitryamarkelov" target="_blank" style="display:block;text-decoration:none;color:inherit">made by <span style="color:#ff00ff;">@dmitryamarkelov</span><br>(follow on X)</a>';
     }
   }, 1000);
 });
@@ -185,9 +185,9 @@ document.addEventListener('DOMContentLoaded', function() {
       // Create a full-width and height anchor element
       const anchor = document.createElement('a');
       anchor.id = 'creditTextLink';
-      anchor.href = 'https://twitter.com/dmitrymakelove';
+      anchor.href = 'https://x.com/dmitryamarkelov';
       anchor.target = '_blank';
-      anchor.innerHTML = 'made by <span style="color:#ff00ff;">@dmitrymakelove</span><br>(follow on X)';
+      anchor.innerHTML = 'made by <span style="color:#ff00ff;">@dmitryamarkelov</span><br>(follow on X)';
       
       // Style the anchor to fill the entire creditText container
       anchor.style.display = 'block';
