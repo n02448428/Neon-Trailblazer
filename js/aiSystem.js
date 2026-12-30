@@ -358,8 +358,7 @@ const AI = {
   
       updateAIDirection(aiBike);
   
-      const aiMoveStep = aiBike.userData.direction.clone().multiplyScalar(aiBike.userData.speed);
-      aiBike.position.add(aiMoveStep);
+      aiBike.position.addScaledVector(aiBike.userData.direction,aiBike.userData.speed);
       const aiAngle = Math.atan2(aiBike.userData.direction.z, aiBike.userData.direction.x);
       aiBike.rotation.y = -aiAngle;
   
