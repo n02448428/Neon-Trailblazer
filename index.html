@@ -23,7 +23,7 @@
   <div id="gameContainer"></div>
 
   <div id="playerInfo">
-    <span id="playerName">PLAYER</span> | Score: <span id="playerScore">0</span>
+    <div id="playerName" style="font-size:13px;letter-spacing:3px">PLAYER</div><div id="playerScore" style="font-size:42px;font-weight:bold;text-shadow:0 0 18px #0ff">0</div>
   </div>
 
   <div id="aiCounter">
@@ -98,6 +98,6 @@
 <!-- Load main.js last -->
 <script src="js/main.js"></script>
 
-<button onclick="document.getElementById('info').style.display='block'" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10000;background:none;color:#0ff;border:none;padding:8px 14px;font-size:20px">Info</button><div id="info" style="display:none;position:fixed;inset:5%;z-index:10001;background:rgba(0,0,0,.92);color:#fff;border:1px solid #0ff;border-radius:16px;padding:24px;text-align:center;font-size:28px;line-height:2.2"><h2>Neon Trailblazer</h2><p>Made by Dmitry Markelov</p><p><a style="color:#ff00ff" href="https://x.com/dmitryamarkelov">@dmitryamarkelov</a></p><p><a style="color:#0ff" href="https://dmitrymarkelov.com">dmitrymarkelov.com</a></p><p>Vibe Jam 2025</p><button onclick="document.getElementById('info').style.display='none'">Close</button></div><style>#creditText{display:none!important}</style>
+<button onclick="document.getElementById('info').style.display='block'" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10000;background:none;color:#0ff;border:none;padding:8px 14px;font-size:20px">Info</button><div id="info" style="display:none;position:fixed;inset:5%;z-index:10001;background:rgba(0,0,0,.92);color:#fff;border:1px solid #0ff;border-radius:16px;padding:24px;text-align:center;font-size:28px;line-height:2.2"><h2>Neon Trailblazer</h2><p>Made by Dmitry Markelov</p><p><a style="color:#ff00ff" href="https://x.com/dmitryamarkelov">@dmitryamarkelov</a></p><p><a style="color:#0ff" href="https://dmitrymarkelov.com">dmitrymarkelov.com</a></p><p>Vibe Jam 2025</p><button onclick="document.getElementById('info').style.display='none'">Close</button></div><style>#creditText,#aiCounter{display:none!important}#playerInfo{text-align:center}</style><script>setInterval(()=>{document.querySelector("button").style.display=document.getElementById("playerInfo").offsetParent?"none":"block"},500)</script>
 </body>
 </html>
