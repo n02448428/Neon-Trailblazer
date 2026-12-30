@@ -186,7 +186,7 @@ const PLAYER = {
     const playerMoveStep = PLAYER.direction.clone().multiplyScalar(CONFIG.PLAYER_SPEED);
     PLAYER.bike.position.add(playerMoveStep);
     const playerAngle = Math.atan2(PLAYER.direction.z, PLAYER.direction.x);
-    let d=-playerAngle-PLAYER.bike.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;PLAYER.bike.rotation.y+=d*0.18;PLAYER.bike.rotation.z+=((-d*0.6)-PLAYER.bike.rotation.z)*0.12;
+    PLAYER.bike.rotation.y=-playerAngle;PLAYER.bike.rotation.z=0;
   
     // Add trail at certain distances
     if (
