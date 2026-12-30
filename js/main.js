@@ -210,7 +210,7 @@ function enhanceCreditText() {
   const creditText = document.getElementById('creditText');
   if (creditText) {
     // Wrap the entire credit text in an anchor tag
-    creditText.innerHTML = '<a id="creditTextLink" href="https://twitter.com/dmitrymakelove" target="_blank">made by <span style="color:#ff00ff;">@dmitrymakelove</span><br>(follow on X)</a>';
+    creditText.innerHTML = '<a id="creditTextLink" href="https://x.com/dmitryamarkelov" target="_blank">made by <span style="color:#ff00ff;">@dmitryamarkelov</span><br>(follow on X)</a>';
     
     // Make sure the link doesn't have pointer-events: none
     const link = document.getElementById('creditTextLink');
