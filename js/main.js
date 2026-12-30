@@ -92,7 +92,7 @@ if (window.COLLISIONS && typeof COLLISIONS.initGhostWireframeUI === 'function') 
     RENDERER.render();
     
     // If not started, paused, or game over, don't update game state
-    if (!CONFIG.STATE.gameStarted){updateAIMovement();return;} if (CONFIG.STATE.isPaused || CONFIG.STATE.isGameOver) return;
+    if (!CONFIG.STATE.gameStarted) return; if (CONFIG.STATE.isPaused || CONFIG.STATE.isGameOver) return;
     
     // Update player
     updatePlayerMovement();
