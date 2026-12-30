@@ -183,8 +183,7 @@ const PLAYER = {
   
   function updatePlayerMovement(delta) {
     // Move player
-    const playerMoveStep = PLAYER.direction.clone().multiplyScalar(CONFIG.PLAYER_SPEED);
-    PLAYER.bike.position.add(playerMoveStep);
+    PLAYER.bike.position.addScaledVector(PLAYER.direction,CONFIG.PLAYER_SPEED);
     const playerAngle = Math.atan2(PLAYER.direction.z, PLAYER.direction.x);
     PLAYER.bike.rotation.y=-playerAngle;PLAYER.bike.rotation.z=0;
   
