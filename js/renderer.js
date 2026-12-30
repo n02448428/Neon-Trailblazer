@@ -267,7 +267,7 @@ function render() {
   if (elapsedTime - fpsTime >= 1.0) {
     currentFps = Math.round(fpsCounter / (elapsedTime - fpsTime));
     document.getElementById('fpsCounter').textContent = currentFps;
-    fpsCounter = 0;
+    if(currentFps<50&&renderer.getPixelRatio()>1)renderer.setPixelRatio(1);else if(currentFps>58&&renderer.getPixelRatio()<1.5)renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));fpsCounter = 0;
     fpsTime = elapsedTime;
   }
 
