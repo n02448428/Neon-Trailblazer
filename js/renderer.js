@@ -60,7 +60,7 @@ function setupPostProcessing() {
 
   // Bloom pass
   const bloomPass = new THREE.UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    new THREE.Vector2(window.innerWidth/2, window.innerHeight/2),
     0.8 * effectsConfig.bloom,
     0.3 + (effectsConfig.bloom * 0.2),
     0.85 - (effectsConfig.bloom * 0.05)
