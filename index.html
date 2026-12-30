@@ -2,184 +2,104 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neon Racer Games</title>
-  <style>
-    body {
-      font-family: 'Orbitron', sans-serif;
-      background: linear-gradient(135deg, #000022, #000000);
-      color: #fff;
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
-    
-    .container {
-      max-width: 800px;
-      width: 100%;
-      padding: 20px;
-    }
-    
-    h1 {
-      font-size: 3rem;
-      text-align: center;
-      color: #0ff;
-      text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
-      margin-bottom: 2rem;
-    }
-    
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-      margin-bottom: 3rem;
-    }
-    
-    .game-card {
-      background: rgba(0, 0, 0, 0.5);
-      border: 2px solid #0ff;
-      border-radius: 10px;
-      overflow: hidden;
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-    }
-    
-    .game-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 0 15px #0ff;
-    }
-    
-    .game-img {
-      width: 100%;
-      height: 180px;
-      background: rgba(0, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 4rem;
-      color: #0ff;
-    }
-    
-    .game-info {
-      padding: 1.5rem;
-    }
-    
-    .game-title {
-      color: #0ff;
-      font-size: 1.5rem;
-      margin-top: 0;
-      margin-bottom: 1rem;
-    }
-    
-    .game-description {
-      color: #ccc;
-      margin-bottom: 1.5rem;
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-    
-    .play-button {
-      display: inline-block;
-      background: transparent;
-      border: 2px solid #0ff;
-      color: #0ff;
-      padding: 0.75rem 1.5rem;
-      text-decoration: none;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1rem;
-      text-align: center;
-      transition: all 0.3s;
-      cursor: pointer;
-      width: 100%;
-      box-sizing: border-box;
-    }
-    
-    .play-button:hover {
-      background: #0ff;
-      color: #000;
-      box-shadow: 0 0 15px #0ff;
-    }
-    
-    footer {
-      margin-top: auto;
-      width: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      text-align: center;
-      padding: 1rem;
-      color: #888;
-      font-size: 0.8rem;
-    }
-    
-    @media (max-width: 768px) {
-      h1 {
-        font-size: 2rem;
-      }
-      
-      .games-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Trailblazer</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <div class="container">
-    <h1>NEON RACER GAMES</h1>
-    
-    <div class="games-grid">
-      <div class="game-card">
-        <div class="game-img">🏍️</div>
-        <div class="game-info">
-          <h2 class="game-title">Neon Trailblazer</h2>
-          <p class="game-description">
-            A futuristic 3D racing/survival game inspired by Tron light cycles and Akira aesthetics. Control a neon motorcycle that leaves light trails while avoiding obstacles and enemy AI.
-          </p>
-          <a href="games/neon-trailblazer.html" class="play-button">PLAY NOW</a>
-        </div>
-      </div>
-      
-      <div class="game-card">
-        <div class="game-img">🏍️</div>
-        <div class="game-info">
-          <h2 class="game-title">Neon Trailblazer v2</h2>
-          <p class="game-description">
-            An updated version of the Neon Trailblazer game with enhanced graphics, performance improvements, and gameplay tweaks.
-          </p>
-          <a href="games/neon-trailblazer_v2.html" class="play-button">PLAY NOW</a>
-        </div>
-      </div>
-      
-      <div class="game-card">
-        <div class="game-img">🏍️</div>
-        <div class="game-info">
-          <h2 class="game-title">Tron-Like Prototype</h2>
-          <p class="game-description">
-            A Tron-inspired light cycle duel game. Race against an AI opponent while collecting powerups and avoiding collisions with trails and obstacles.
-          </p>
-          <a href="games/tron-like-prototype.html" class="play-button">PLAY NOW</a>
-        </div>
-      </div>
-      
-      <div class="game-card">
-        <div class="game-img">🏍️</div>
-        <div class="game-info">
-          <h2 class="game-title">Simple Tron Test</h2>
-          <p class="game-description">
-            A simplified Tron-like game with basic mechanics. Perfect for beginners or those looking for a lightweight gaming experience.
-          </p>
-          <a href="games/tron-like-test.html" class="play-button">PLAY NOW</a>
-        </div>
-      </div>
-    </div>
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="neon-dreams.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <div id="splashScreen">
+    <h1 id="splashTitle">NEON TRAILBLAZER</h1>
+    <input type="text" id="playerNameInput" placeholder="ENTER YOUR NAME" maxlength="15">
+    <button id="startButton">START GAME</button>
+    <button id="toggleMusicButton">MUSIC: ON</button>
   </div>
-  
-  <footer>
-    &copy; 2025 Neon Racer Games | All HTML games run directly in your browser with no installation required
-  </footer>
+
+  <div id="gameContainer"></div>
+
+  <div id="playerInfo">
+    <span id="playerName">PLAYER</span> | Score: <span id="playerScore">0</span>
+  </div>
+
+  <div id="aiCounter">
+    AIs: <span id="aiCount">1</span> | FPS: <span id="fpsCounter">0</span> | Trail: <span id="trailCounter">0</span>
+  </div>
+
+  <div id="gameOver">
+    <div id="gameOverMessage">GAME OVER</div>
+    <div id="finalScore">SCORE: 0</div>
+    <button id="returnToMenuButton">RETURN TO MENU</button>
+  </div>
+
+  <button id="toggleEffectsButton">EFX</button>
+  <button id="pauseButton">PAUSE</button>
+
+  <div id="pauseOverlay">
+    <div>PAUSED</div>
+    <div id="controlsInfo">
+      <p>DESKTOP: Arrow keys to turn, R to restart, P to pause, E for effects</p>
+      <p>MOBILE: Tap left/right sides of screen to turn</p>
+    </div>
+    <button id="resumeButton">RESUME</button>
+  </div>
+
+  <div id="touchControls">
+    <div id="leftTouchZone"></div>
+    <div id="rightTouchZone"></div>
+  </div>
+
+  <div id="effectsPanel">
+    <h3>VISUAL EFFECTS CONTROL</h3>
+    <!-- Effect controls will be added dynamically -->
+  </div>
+
+  <div id="creditText">Made by Dmitry A. Markelov<br>(follow on x @0dotdmtr)</div>
+
+  <!-- Import threejs from CDN -->
+<!-- THREE.js library from jsdelivr with all dependencies bundled -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+
+<!-- Required extras -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/shaders/DigitalGlitch.js"></script>
+
+<!---character model gtf loader-->
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/loaders/GLTFLoader.js"></script>
+
+<!-- Post-processing passes -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/postprocessing/GlitchPass.js"></script>
+
+<!-- Game Scripts -->
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/renderer.js"></script>
+<!-- Then load dependent scripts AFTER renderer.js -->
+<script src="js/player.js"></script>
+<script src="js/world.js"></script>
+<script src="js/aiSystem.js"></script>
+<script src="js/collisions.js"></script>
+<script src="js/powerups.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/effectsSystem.js"></script>
+<script src="js/audio.js"></script>
+<!-- Load main.js last -->
+<script src="js/main.js"></script>
+
+  <a target="_blank" href="https://jam.pieter.com"
+     style="font-family: 'system-ui', sans-serif; position: fixed; bottom: -1px; right: -1px; padding: 7px; font-size: 14px; font-weight: bold; background: #fff; color: #000; text-decoration: none; z-index: 10; border-top-left-radius: 12px; z-index: 10000; border: 1px solid #fff;">🕹️
+    Vibe Jam 2025</a>
 </body>
 </html>
