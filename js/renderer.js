@@ -17,7 +17,7 @@ function initRenderer() {
   scene.background = new THREE.Color(0x000011);
 
   // Create camera
-  camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 350);
+  camera = new THREE.PerspectiveCamera(90, window.innerWidth / window.innerHeight, 0.1, 350);
   
   // Create renderer
   renderer = new THREE.WebGLRenderer({ antialias: false });
