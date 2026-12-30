@@ -258,7 +258,7 @@ function updateMaterialColors() {
   }
 }
 
-function render() { if(typeof CONFIG!=="undefined"&&!CONFIG.STATE.gameStarted){let t=performance.now()/4000;camera.position.set(Math.sin(t)*120,60,Math.cos(t)*120);camera.lookAt(0,0,0);}}
+function render() { if(typeof CONFIG!=="undefined"&&!CONFIG.STATE.gameStarted){let t=performance.now()/4000;camera.position.set(Math.sin(t)*120,60,Math.cos(t)*120);camera.lookAt(0,0,0);}
   const delta = clock.getDelta();
   const elapsedTime = clock.getElapsedTime();
 
