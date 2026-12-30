@@ -65,3 +65,4 @@ Potential features for future updates:
 - High score tracking
 
 Feel free to contribute to this project by submitting pull requests or reporting issues!
+
