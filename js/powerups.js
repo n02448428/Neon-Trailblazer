@@ -1,17 +1,15 @@
 /* ------------------ POWERUPS SYSTEM ------------------ */
 
 // Powerups storage
-const POWERUPS = {
-    items: []
-  };
+const POWERUPS = {items:[],geo:null,mat:null};
   
   function createPowerup() {
-    const geometry = new THREE.SphereGeometry(3, 16, 16);
-    const material = new THREE.MeshPhongMaterial({
+    const geometry = POWERUPS.geo || (POWERUPS.geo = new THREE.SphereGeometry(3, 12, 12));
+    const material = POWERUPS.mat || (POWERUPS.mat = new THREE.MeshPhongMaterial({
       color: 0xffffff,
       emissive: 0xffffff,
       emissiveIntensity: 0.8 + (RENDERER.effectsConfig.master * 0.4)
-    });
+    }));
     const powerup = new THREE.Mesh(geometry, material);
   
     let validPosition = false;
